@@ -1,51 +1,109 @@
-name: Build Android APK
+{
 
-on:
-workflow_dispatch:
-push:
-branches: [ main ]
+  "name": "Build Android APK",
 
-jobs:
-build-apk:
-runs-on: ubuntu-latest
+  "on": {
 
-steps:
-  - name: Checkout repository
-    uses: actions/checkout@v4
+    "workflow_dispatch": {},
 
-  - name: Setup Node.js 22
-    uses: actions/setup-node@v4
-    with:
-      node-version: '22'
+    "push": {
 
-  - name: Setup Java 21 (Capacitor 8 requirement)
-    uses: actions/setup-java@v4
-    with:
-      distribution: 'temurin'
-      java-version: '21'
+      "branches": ["main"]
 
-  # v3는 제거된 구버전 tools 패키지를 요청하므로 v4를 사용합니다.
-  - name: Setup Android SDK
-    uses: android-actions/setup-android@v4
+    }
 
-  - name: Prepare www and Capacitor 8 project
-    run: |
-      mkdir -p www
-      cp index.html www/index.html
-      npm init -y
-      npm install @capacitor/core@8 @capacitor/android@8
-      npm install -D @capacitor/cli@8
-      npx cap init "월급 쌓기 캘린더" "com.salary.calendar" --web-dir=www
-      npx cap add android
-      npx cap sync android
+  },
 
-  - name: Build Debug APK
-    run: |
-      chmod +x android/gradlew
-      cd android && ./gradlew assembleDebug --no-daemon
+  "jobs": {
 
-  - name: Upload APK Artifact
-    uses: actions/upload-artifact@v4
-    with:
-      name: salary-calendar-apk
-      path: android/app/build/outputs/apk/debug/app-debug.apk
+    "build-apk": {
+
+      "runs-on": "ubuntu-latest",
+
+      "steps": [
+
+        {
+
+          "name": "Checkout repository",
+
+          "uses": "actions/checkout@v4"
+
+        },
+
+        {
+
+          "name": "Setup Node.js 22",
+
+          "uses": "actions/setup-node@v4",
+
+          "with": {
+
+            "node-version": "22"
+
+          }
+
+        },
+
+        {
+
+          "name": "Setup Java 21",
+
+          "uses": "actions/setup-java@v4",
+
+          "with": {
+
+            "distribution": "temurin",
+
+            "java-version": "21"
+
+          }
+
+        },
+
+        {
+
+          "name": "Setup Android SDK",
+
+          "uses": "android-actions/setup-android@v4"
+
+        },
+
+        {
+
+          "name": "Prepare www and Capacitor 8 project",
+
+          "run": "mkdir -p www && cp index.html www/index.html && npm init -y && npm install @capacitor/core@8 @capacitor/android@8 && npm install -D @capacitor/cli@8 && npx cap init '월급 쌓기 캘린더' 'com.salary.calendar' --web-dir=www && npx cap add android && npx cap sync android"
+
+        },
+
+        {
+
+          "name": "Build Debug APK",
+
+          "run": "chmod +x android/gradlew && cd android && ./gradlew assembleDebug --no-daemon"
+
+        },
+
+        {
+
+          "name": "Upload APK Artifact",
+
+          "uses": "actions/upload-artifact@v4",
+
+          "with": {
+
+            "name": "salary-calendar-apk",
+
+            "path": "android/app/build/outputs/apk/debug/app-debug.apk"
+
+          }
+
+        }
+
+      ]
+
+    }
+
+  }
+
+}
